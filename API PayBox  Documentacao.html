@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PayBox API — Documentação</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --blue-600: #1A56DB;
+    --blue-700: #1E40AF;
+    --blue-50:  #EFF6FF;
+    --blue-100: #DBEAFE;
+    --blue-200: #BFDBFE;
+    --slate-50:  #F8FAFC;
+    --slate-100: #F1F5F9;
+    --slate-200: #E2E8F0;
+    --slate-500: #64748B;
+    --slate-700: #334155;
+    --slate-900: #0F172A;
+    --green-50:  #F0FDF4;
+    --green-100: #DCFCE7;
+    --green-700: #15803D;
+    --red-50:    #FEF2F2;
+    --red-100:   #FEE2E2;
+    --red-700:   #B91C1C;
+    --orange-50: #FFF7ED;
+    --orange-100:#FFEDD5;
+    --orange-700:#C2410C;
+    --purple-50: #F5F3FF;
+    --purple-100:#EDE9FE;
+    --purple-700:#6D28D9;
+  }
+
+  body {
+    font-family: 'Segoe UI', -apple-system, sans-serif;
+    background: var(--slate-50);
+    color: var(--slate-700);
+    line-height: 1.65;
+    font-size: 15px;
+  }
+
+  .layout { display: flex; min-height: 100vh; }
+
+  /* ─── Sidebar ─── */
+  .sidebar {
+    width: 260px;
+    flex-shrink: 0;
+    background: white;
+    border-right: 1px solid var(--slate-200);
+    padding: 32px 0;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+  }
+  .sidebar-logo { padding: 0 24px 28px; border-bottom: 1px solid var(--slate-200); margin-bottom: 20px; }
+  .sidebar-logo span { display: block; font-size: 22px; font-weight: 800; color: var(--blue-700); letter-spacing: -0.5px; }
+  .sidebar-logo small { font-size: 12px; color: var(--slate-500); font-weight: 400; }
+  .nav-group { margin-bottom: 6px; }
+  .nav-group-title { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--slate-500); padding: 8px 24px 4px; }
+  .nav-link { display: block; padding: 7px 24px; font-size: 13.5px; color: var(--slate-700); text-decoration: none; border-left: 3px solid transparent; transition: all 0.15s; }
+  .nav-link:hover, .nav-link.active { color: var(--blue-600); background: var(--blue-50); border-left-color: var(--blue-600); }
+
+  /* ─── Content ─── */
+  .content { flex: 1; padding: 48px 60px 80px; max-width: 960px; }
+
+  /* ─── Hero ─── */
+  .hero {
+    background: linear-gradient(135deg, var(--blue-700) 0%, var(--blue-600) 100%);
+    border-radius: 16px; padding: 48px 52px; color: white;
+    margin-bottom: 48px; position: relative; overflow: hidden;
+  }
+  .hero::after { content: ''; position: absolute; right: -40px; top: -40px; width: 220px; height: 220px; background: rgba(255,255,255,0.05); border-radius: 50%; }
+  .hero-badge { display: inline-block; background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.3); border-radius: 20px; padding: 4px 14px; font-size: 12px; font-weight: 600; letter-spacing: 0.05em; margin-bottom: 14px; }
+  .hero h1 { font-size: 34px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 10px; }
+  .hero p  { font-size: 16px; opacity: 0.85; max-width: 520px; }
+  .hero-meta { margin-top: 24px; display: flex; gap: 28px; font-size: 13px; opacity: 0.75; flex-wrap: wrap; }
+
+  /* ─── Sections ─── */
+  .section { margin-bottom: 52px; scroll-margin-top: 24px; }
+  .section-title { font-size: 22px; font-weight: 800; color: var(--slate-900); margin-bottom: 8px; padding-bottom: 10px; border-bottom: 2px solid var(--blue-100); }
+  .section-subtitle { font-size: 16px; font-weight: 700; color: var(--slate-700); margin: 28px 0 12px; }
+  .section p { margin-bottom: 14px; color: var(--slate-700); }
+
+  /* ─── Method rows ─── */
+  .method-row { display: flex; align-items: center; gap: 12px; background: white; border: 1px solid var(--slate-200); border-radius: 10px; padding: 14px 20px; margin: 12px 0; }
+  .badge-method-post    { background: #10B981; color: white; font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 6px; letter-spacing: 0.06em; flex-shrink: 0; }
+  .badge-method-homolog { background: #F59E0B; color: white; font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 6px; letter-spacing: 0.06em; flex-shrink: 0; }
+  .method-label { font-size: 11px; font-weight: 700; color: var(--slate-500); text-transform: uppercase; letter-spacing: 0.06em; flex-shrink: 0; min-width: 80px; }
+  .method-url { font-family: 'Consolas', 'Courier New', monospace; font-size: 13.5px; color: var(--slate-700); word-break: break-all; }
+
+  /* ─── Cards ─── */
+  .cards { display: flex; gap: 14px; flex-wrap: wrap; margin: 16px 0 24px; }
+  .card { flex: 1; min-width: 180px; background: white; border: 1px solid var(--slate-200); border-radius: 10px; padding: 16px 20px; }
+  .card-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--slate-500); margin-bottom: 6px; }
+  .card-value { font-size: 14px; font-weight: 600; color: var(--slate-900); font-family: 'Consolas', monospace; }
+
+  /* ─── Callouts ─── */
+  .callout { border-radius: 10px; padding: 14px 18px; margin: 18px 0; border-left: 4px solid; font-size: 14px; }
+  .callout-info    { background: var(--blue-50);    border-color: var(--blue-600);    color: var(--blue-700); }
+  .callout-warn    { background: var(--orange-50);  border-color: #F97316;            color: var(--orange-700); }
+  .callout-danger  { background: var(--red-50);     border-color: #EF4444;            color: var(--red-700); }
+  .callout-success { background: var(--green-50);   border-color: #22C55E;            color: var(--green-700); }
+  .callout-purple  { background: var(--purple-50);  border-color: #7C3AED;            color: var(--purple-700); }
+  .callout strong  { font-weight: 700; }
+  .callout code    { font-family: 'Consolas', monospace; font-size: 13px; background: rgba(0,0,0,0.06); padding: 1px 5px; border-radius: 4px; }
+
+  /* ─── Token diagram ─── */
+  .token-diagram { display: flex; margin: 20px 0; border-radius: 10px; overflow: hidden; border: 1px solid var(--slate-200); font-family: 'Consolas', monospace; font-size: 13px; }
+  .token-part { flex: 1; padding: 14px 16px; text-align: center; }
+  .token-part-label { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 6px; font-family: 'Segoe UI', sans-serif; }
+  .tp-cnpj { background: var(--blue-100); color: var(--blue-700); }
+  .tp-sep  { background: var(--slate-200); color: var(--slate-700); flex: 0 0 60px; }
+  .tp-key  { background: var(--blue-50);  color: var(--blue-700); }
+
+  /* ─── Code blocks ─── */
+  pre { background: var(--slate-900); color: #E2E8F0; border-radius: 10px; padding: 22px 24px; font-family: 'Consolas', 'Courier New', monospace; font-size: 13px; line-height: 1.7; overflow-x: auto; margin: 16px 0; }
+  pre .kw   { color: #93C5FD; }
+  pre .str  { color: #86EFAC; }
+  pre .num  { color: #FCA5A5; }
+  pre .cmt  { color: #64748B; font-style: italic; }
+  pre .key  { color: #C4B5FD; }
+  pre .bool { color: #FCD34D; }
+
+  /* ─── Param tables ─── */
+  .param-table-wrap { overflow-x: auto; margin: 16px 0 24px; border-radius: 12px; border: 1px solid var(--slate-200); }
+  table { width: 100%; border-collapse: collapse; background: white; }
+  thead th { background: var(--blue-700); color: white; font-size: 12px; font-weight: 700; padding: 12px 16px; text-align: left; letter-spacing: 0.04em; }
+  tbody tr { border-bottom: 1px solid var(--slate-100); transition: background 0.1s; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--blue-50); }
+  tbody td { padding: 10px 16px; font-size: 13.5px; vertical-align: top; }
+  td.field-name { font-family: 'Consolas', monospace; font-size: 13px; color: var(--blue-700); font-weight: 600; white-space: nowrap; }
+  td.field-type { font-family: 'Consolas', monospace; font-size: 12.5px; color: var(--slate-500); }
+  .badge-req { display: inline-block; background: var(--red-100);   color: var(--red-700);   font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 12px; white-space: nowrap; }
+  .badge-opt { display: inline-block; background: var(--green-100); color: var(--green-700); font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 12px; white-space: nowrap; }
+
+  /* ─── Classificação legend ─── */
+  .classif-legend { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+  .classif-item { display: flex; align-items: center; gap: 8px; background: white; border: 1px solid var(--slate-200); border-radius: 8px; padding: 7px 14px; font-size: 13px; }
+  .classif-num { font-family: 'Consolas', monospace; font-weight: 700; color: var(--blue-600); background: var(--blue-50); border-radius: 5px; padding: 1px 8px; }
+
+  /* ─── HTTP status badges ─── */
+  .http-status { display: inline-flex; align-items: center; gap: 8px; background: white; border: 1px solid var(--slate-200); border-radius: 8px; padding: 6px 14px; font-size: 13px; margin: 6px 6px 6px 0; }
+  .status-code { font-family: 'Consolas', monospace; font-weight: 700; }
+  .status-4xx  { color: #DC2626; }
+  .status-2xx  { color: #16A34A; }
+
+  /* ─── Footer ─── */
+  .doc-footer { border-top: 1px solid var(--slate-200); padding-top: 28px; margin-top: 60px; font-size: 13px; color: var(--slate-500); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+
+  @media print {
+    .sidebar { display: none; }
+    .content { padding: 20px 32px; max-width: 100%; }
+    .hero { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+
+  <!-- ─── Sidebar ─── -->
+  <nav class="sidebar">
+    <div class="sidebar-logo">
+      <span>PayBox</span>
+      <small>Documentação da API</small>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-title">Início</div>
+      <a href="#intro" class="nav-link active">Visão Geral</a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-title">Autenticação</div>
+      <a href="#auth" class="nav-link">Bearer Token</a>
+      <a href="#auth-example" class="nav-link">Exemplos</a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-title">Endpoint</div>
+      <a href="#endpoint" class="nav-link">InsereContas</a>
+      <a href="#headers" class="nav-link">Headers (A)</a>
+      <a href="#params" class="nav-link">Body — Parâmetros (B)</a>
+      <a href="#url-params" class="nav-link">Sub-objeto Url (A.1)</a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-title">Validações</div>
+      <a href="#validation-doc" class="nav-link">CPF / CNPJ</a>
+      <a href="#validation-date" class="nav-link">Datas</a>
+      <a href="#responses" class="nav-link">Padrão de Resposta</a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-title">Exemplos</div>
+      <a href="#example-single" class="nav-link">Registro único</a>
+      <a href="#example-multi" class="nav-link">Múltiplos registros</a>
+    </div>
+  </nav>
+
+  <!-- ─── Main ─── -->
+  <main class="content">
+
+    <!-- Hero -->
+    <div class="hero" id="intro">
+      <div class="hero-badge">Produção</div>
+      <h1>PayBox API</h1>
+      <p>Integração para recebimento e processamento de contas. Disponível nos ambientes de homologação e produção.</p>
+      <div class="hero-meta">
+        <span>Última revisão: 17/08/2026</span>
+        <span>REST / JSON</span>
+        <span>Auth: Bearer Token</span>
+        <span>RFC 9457</span>
+      </div>
+    </div>
+
+    <!-- ── Autenticação ── -->
+    <section class="section" id="auth">
+      <h2 class="section-title">Autenticação</h2>
+      <p>Todos os métodos da API utilizam autenticação por <strong>Bearer Token</strong>, que deve ser enviado no cabeçalho de cada requisição.</p>
+      <div class="callout callout-info">
+        <strong>Header obrigatório:</strong> <code>Authorization: Bearer &lt;token_base64&gt;</code>
+      </div>
+      <h3 class="section-subtitle">Composição do Token</h3>
+      <p>O token é uma string codificada em <strong>Base64</strong>, formada pela concatenação de:</p>
+      <div class="token-diagram">
+        <div class="token-part tp-cnpj">
+          <div class="token-part-label">CNPJ do Remetente</div>
+          <div>12345678901234</div>
+        </div>
+        <div class="token-part tp-sep">
+          <div class="token-part-label">Sep.</div>
+          <div>|</div>
+        </div>
+        <div class="token-part tp-key">
+          <div class="token-part-label">Chave de Acesso (Ahreas)</div>
+          <div>-;1pKyJ1=2i_pA_--1-;;…</div>
+        </div>
+      </div>
+      <div class="callout callout-warn">
+        <strong>Atenção:</strong> O CNPJ deve conter apenas números (14 dígitos), sem pontos, barras ou hífens. A chave de acesso é fornecida pela Ahreas individualmente a cada remetente autorizado.
+      </div>
+      <div id="auth-example">
+        <h3 class="section-subtitle">Exemplo — Antes da codificação Base64</h3>
+        <pre>12345678901234|-;1pKyJ1=2i_pA_--1-;;-;^=jQ+1-C=-W+_p_Eu+EuboG=xo_S^g;NM</pre>
+        <h3 class="section-subtitle">Exemplo — Token Base64 pronto para uso</h3>
+        <pre>MTIzNDU2Nzg5MDEyMzR8LTsxcEt5SjE9MmlfcEFfLS0xLTs7LTtePWpRKzEtQz0tVytfcF9FdStFdWJvRz14b19TXmc7Tk0=</pre>
+        <h3 class="section-subtitle">Uso no header HTTP</h3>
+        <pre><span class="kw">Authorization:</span> Bearer MTIzNDU2Nzg5MDEyMzR8LTsxcEt5...</pre>
+      </div>
+    </section>
+
+    <!-- ── Endpoint ── -->
+    <section class="section" id="endpoint">
+      <h2 class="section-title">Endpoint — InsereContas</h2>
+      <div class="method-row">
+        <span class="badge-method-post">POST</span>
+        <span class="method-label">Produção</span>
+        <span class="method-url">https://api.ahreas.net/producao/paybox/inserecontas</span>
+      </div>
+      <div class="method-row">
+        <span class="badge-method-homolog">POST</span>
+        <span class="method-label">Homologação</span>
+        <span class="method-url">https://api.ahreas.net/homologacao/paybox/inserecontas</span>
+      </div>
+      <p style="margin-top:16px;">O corpo da requisição deve ser um <strong>array JSON</strong> contendo um ou mais objetos de pagamento. Múltiplos registros podem ser enviados em uma única chamada.</p>
+      <div class="callout callout-info">
+        <strong>Formato:</strong> Sempre envie um array, mesmo quando houver apenas um registro. Ex.: <code>[ { ... } ]</code>
+      </div>
+    </section>
+
+    <!-- ── Headers ── -->
+    <section class="section" id="headers">
+      <h2 class="section-title">A) Headers</h2>
+      <div class="param-table-wrap">
+        <table>
+          <thead><tr><th>Campo</th><th>Descrição</th><th>Tipo</th><th>Obrigatório</th></tr></thead>
+          <tbody>
+            <tr><td class="field-name">Authorization</td><td>Autenticação padrão descrita acima</td><td class="field-type">Bearer Token</td><td><span class="badge-req">Sim</span></td></tr>
+            <tr><td class="field-name">Content-Type</td><td>Tipo do conteúdo enviado no body</td><td class="field-type">application/json</td><td><span class="badge-req">Sim</span></td></tr>
+            <tr><td class="field-name">X-Id-Lote</td><td>ID sequencial do lote de contas enviadas</td><td class="field-type">Numérico (10)*</td><td><span class="badge-opt">Não</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout callout-warn">
+        <strong>* X-Id-Lote:</strong> É um sequencial inteiro que identifica o lote de contas enviadas junto dos CNPJs do remetente e da administradora. Ao receber um <code>X-Id-Lote</code>, <code>Cnpj_Administradora</code> e <code>Cnpj_Remetente</code> repetidos, a API ignora as contas enviadas e retorna <strong>409 Conflict</strong>.
+      </div>
+    </section>
+
+    <!-- ── Body / Parâmetros ── -->
+    <section class="section" id="params">
+      <h2 class="section-title">B) Body — Parâmetros de Entrada</h2>
+      <p>Os campos com <span class="badge-req">Sim</span> devem estar presentes em todos os registros. Os demais são opcionais e devem ser incluídos conforme a necessidade de cada pagamento.</p>
+      <div class="param-table-wrap">
+        <table>
+          <thead><tr><th>Campo</th><th>Descrição</th><th>Tipo / Tamanho</th><th>Obrigatório</th></tr></thead>
+          <tbody>
+            <tr><td class="field-name">Cnpj_Remetente</td><td>CNPJ de quem está enviando as informações</td><td class="field-type">Alfanum. (14)*</td><td><span class="badge-req">Sim</span></td></tr>
+            <tr><td class="field-name">Cnpj_Administradora</td><td>CNPJ da administradora</td><td class="field-type">Alfanum. (14)*</td><td><span class="badge-req">Sim</span></td></tr>
+            <tr><td class="field-name">Tipo_Inscr_Fornec</td><td>Tipo de inscrição do fornecedor — <code>F</code> Física / <code>J</code> Jurídica</td><td class="field-type">Alfanum. (1)</td><td><span class="badge-req">Sim</span></td></tr>
+            <tr><td class="field-name">Cnpj_Fornecedor</td><td>CNPJ ou CPF do fornecedor</td><td class="field-type">Alfanum. (14)*</td><td><span class="badge-req">Sim</span></td></tr>
+            <tr><td class="field-name">Tipo_Inscr_Condo</td><td>Tipo de inscrição do condomínio — <code>F</code> Física / <code>J</code> Jurídica</td><td class="field-type">Alfanum. (1)</td><td><span class="badge-req">Sim</span></td></tr>
+            <tr><td class="field-name">Cnpj_Condominio</td><td>CNPJ ou CPF do condomínio</td><td class="field-type">Alfanum. (14)*</td><td><span class="badge-req">Sim</span></td></tr>
+            <tr><td class="field-name">Valor</td><td>Valor líquido do pagamento</td><td class="field-type">Num. (14,2)</td><td><span class="badge-req">Sim</span></td></tr>
+            <tr><td class="field-name">Vencimento</td><td>Data de vencimento do pagamento</td><td class="field-type">MM/DD/AAAA **</td><td><span class="badge-req">Sim</span></td></tr>
+            <tr><td class="field-name">Ano</td><td>Ano de referência do pagamento</td><td class="field-type">Num. (4)</td><td><span class="badge-opt">Não</span></td></tr>
+            <tr><td class="field-name">Mes</td><td>Mês de referência do pagamento</td><td class="field-type">Num. (2)</td><td><span class="badge-opt">Não</span></td></tr>
+            <tr><td class="field-name">Condominio</td><td>Código do condomínio</td><td class="field-type">Num. (4)</td><td><span class="badge-opt">Não</span></td></tr>
+            <tr><td class="field-name">Bloco</td><td>Código do bloco</td><td class="field-type">Alfanum. (4)</td><td><span class="badge-opt">Não</span></td></tr>
+            <tr><td class="field-name">Razao_Social</td><td>Nome / razão social do fornecedor</td><td class="field-type">Alfanum. (35)</td><td><span class="badge-opt">Não</span></td></tr>
+            <tr><td class="field-name">Nro_Banco</td><td>Número do banco de pagamento</td><td class="field-type">Num. (8)</td><td><span class="badge-opt">Não</span></td></tr>
+            <tr><td class="field-name">Nro_Boleto</td><td>Número do boleto</td><td class="field-type">Num. (18)</td><td><span class="badge-opt">Não</span></td></tr>
+            <tr><td class="field-name">Produto</td><td>Código do produto ou serviço</td><td class="field-type">Alfanum. (100)</td><td><span class="badge-opt">Não</span></td></tr>
+            <tr><td class="field-name">Codigo_Barras</td><td>Numeração do código de barras</td><td class="field-type">Num. (44)</td><td><span class="badge-opt">Não</span></td></tr>
+            <tr><td class="field-name">Valor_Total_Nf</td><td>Valor total do pagamento (NF)</td><td class="field-type">Num. (14,2)</td><td><span class="badge-opt">Não</span></td></tr>
+            <tr><td class="field-name">Vr_IRRF</td><td>Valor do imposto IRRF</td><td class="field-type">Num. (10,2)</td><td><span class="badge-opt">Não</span></td></tr>
+            <tr><td class="field-name">Vr_ISS</td><td>Valor do imposto ISS</td><td class="field-type">Num. (10,2)</td><td><span class="badge-opt">Não</span></td></tr>
+            <tr><td class="field-name">Vr_INSS</td><td>Valor do imposto INSS</td><td class="field-type">Num. (10,2)</td><td><span class="badge-opt">Não</span></td></tr>
+            <tr><td class="field-name">Vr_CSLL_PIS_COFINS</td><td>Valor do imposto CSLL + PIS + COFINS (combinado)</td><td class="field-type">Num. (10,2)</td><td><span class="badge-opt">Não</span></td></tr>
+            <tr><td class="field-name">Vr_Desconto</td><td>Valor do desconto</td><td class="field-type">Num. (12,2)</td><td><span class="badge-opt">Não</span></td></tr>
+            <tr><td class="field-name">Nf_Venda</td><td>Nota fiscal de Venda — <code>true</code> = Sim / <code>false</code> = Não</td><td class="field-type">Booleano</td><td><span class="badge-opt">Não</span></td></tr>
+            <tr><td class="field-name">Data_Emissao_NF</td><td>Data de emissão da nota fiscal</td><td class="field-type">MM/DD/AAAA **</td><td><span class="badge-opt">Não</span></td></tr>
+            <tr><td class="field-name">Nro_NF</td><td>Número da nota fiscal</td><td class="field-type">Num. (9)</td><td><span class="badge-opt">Não</span></td></tr>
+            <tr><td class="field-name">Serie_NF</td><td>Série da nota fiscal</td><td class="field-type">Alfanum. (5)</td><td><span class="badge-opt">Não</span></td></tr>
+            <tr><td class="field-name">Tipo_NF</td><td>Tipo da nota fiscal</td><td class="field-type">Alfanum. (5)</td><td><span class="badge-opt">Não</span></td></tr>
+            <tr><td class="field-name">Desc_Produto</td><td>Descrição do produto (histórico)</td><td class="field-type">Alfanum. (200)</td><td><span class="badge-opt">Não</span></td></tr>
+            <tr><td class="field-name">CSLL</td><td>Valor do imposto CSLL (individual)</td><td class="field-type">Num. (10,2)</td><td><span class="badge-opt">Não</span></td></tr>
+            <tr><td class="field-name">PIS</td><td>Valor do imposto PIS (individual)</td><td class="field-type">Num. (10,2)</td><td><span class="badge-opt">Não</span></td></tr>
+            <tr><td class="field-name">COFINS</td><td>Valor do imposto COFINS (individual)</td><td class="field-type">Num. (10,2)</td><td><span class="badge-opt">Não</span></td></tr>
+            <tr><td class="field-name">Nro_Documento</td><td>Número do documento</td><td class="field-type">Alfanum. (30)</td><td><span class="badge-opt">Não</span></td></tr>
+            <tr><td class="field-name">Nro_Comprovante</td><td>Número do comprovante</td><td class="field-type">Alfanum. (30)</td><td><span class="badge-opt">Não</span></td></tr>
+            <tr><td class="field-name">Identificador</td><td>Identificador da nota fiscal</td><td class="field-type">Alfanum. (200)</td><td><span class="badge-opt">Não</span></td></tr>
+            <tr><td class="field-name">Nro_Identificacao</td><td>Número de identificação do pagamento mensal</td><td class="field-type">Num. (12)</td><td><span class="badge-opt">Não</span></td></tr>
+            <tr><td class="field-name">Consumo</td><td>Valor do consumo</td><td class="field-type">Num. (12,4)</td><td><span class="badge-opt">Não</span></td></tr>
+            <tr><td class="field-name">Base_Inss</td><td>Valor base do INSS</td><td class="field-type">Num. (12,2)</td><td><span class="badge-opt">Não</span></td></tr>
+            <tr><td class="field-name">Base_Inss2</td><td>Valor base do INSS 2</td><td class="field-type">Num. (12,2)</td><td><span class="badge-opt">Não</span></td></tr>
+            <tr><td class="field-name">Base_Inss3</td><td>Valor base do INSS 3</td><td class="field-type">Num. (12,2)</td><td><span class="badge-opt">Não</span></td></tr>
+            <tr><td class="field-name">Base_Inss4</td><td>Valor base do INSS 4</td><td class="field-type">Num. (12,2)</td><td><span class="badge-opt">Não</span></td></tr>
+            <tr><td class="field-name">Base_Irrf</td><td>Valor base do IRRF</td><td class="field-type">Num. (12,2)</td><td><span class="badge-opt">Não</span></td></tr>
+            <tr><td class="field-name">Base_Iss</td><td>Valor base do ISS</td><td class="field-type">Num. (12,2)</td><td><span class="badge-opt">Não</span></td></tr>
+            <tr><td class="field-name">Base_Federais</td><td>Valor base Federais</td><td class="field-type">Num. (12,2)</td><td><span class="badge-opt">Não</span></td></tr>
+            <tr><td class="field-name">Link_Pix_QrCode</td><td>Link de composição das informações do QR Code Pix</td><td class="field-type">Alfanum. (300)</td><td><span class="badge-opt">Não</span></td></tr>
+            <tr><td class="field-name">Valor_Bruto</td><td>Valor bruto do pagamento</td><td class="field-type">Num. (14,2)</td><td><span class="badge-opt">Não</span></td></tr>
+            <tr><td class="field-name">Observações</td><td>Observações do pagamento</td><td class="field-type">Alfanum. (1000)</td><td><span class="badge-opt">Não</span></td></tr>
+            <tr><td class="field-name">Url</td><td>Lista de URLs de arquivos a importar (ver tabela A.1)</td><td class="field-type">Array de objetos</td><td><span class="badge-opt">Não</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ── Sub-objeto Url ── -->
+    <section class="section" id="url-params">
+      <h2 class="section-title">A.1) Sub-objeto: Url</h2>
+      <p>O campo <code>url</code> aceita um array de objetos. Cada objeto pode conter:</p>
+      <div class="param-table-wrap">
+        <table>
+          <thead><tr><th>Campo</th><th>Descrição</th><th>Tipo / Tamanho</th><th>Obrigatório</th></tr></thead>
+          <tbody>
+            <tr>
+              <td class="field-name">url</td>
+              <td>URL do arquivo a ser importado</td>
+              <td class="field-type">Alfanum. (300)</td>
+              <td><span class="badge-req">Sim</span></td>
+            </tr>
+            <tr>
+              <td class="field-name">classificacao_docto</td>
+              <td>
+                Classificação do documento:<br>
+                <code>1</code> = Comprovante &nbsp;
+                <code>2</code> = Doc Pgto &nbsp;
+                <code>3</code> = Doc Fiscal &nbsp;
+                <code>4</code> = Orçamento &nbsp;
+                <code>5</code> = Outros<br>
+                <span style="font-size:13px;color:var(--slate-500);">Para mais de uma classificação, separar por vírgulas. Ex: <code>"2,4"</code></span>
+              </td>
+              <td class="field-type">Alfanum. (20)</td>
+              <td><span class="badge-opt">Não</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="section-subtitle">Classificações disponíveis</h3>
+      <div class="classif-legend">
+        <div class="classif-item"><span class="classif-num">1</span> Comprovante</div>
+        <div class="classif-item"><span class="classif-num">2</span> Doc Pgto</div>
+        <div class="classif-item"><span class="classif-num">3</span> Doc Fiscal</div>
+        <div class="classif-item"><span class="classif-num">4</span> Orçamento</div>
+        <div class="classif-item"><span class="classif-num">5</span> Outros</div>
+      </div>
+
+      <div class="callout callout-warn">
+        <strong>Importante:</strong> Todo documento não classificado ou com classificação inválida receberá automaticamente a classificação <strong>2 — Doc Pgto</strong>.
+      </div>
+    </section>
+
+    <!-- ── Validação CPF/CNPJ ── -->
+    <section class="section" id="validation-doc">
+      <h2 class="section-title">Validação de CPF e CNPJ *</h2>
+      <p>Os campos serão validados conforme o tipo de inscrição informado em <code>Tipo_Inscr_Fornec</code> e <code>Tipo_Inscr_Condo</code>.</p>
+      <div class="cards">
+        <div class="card">
+          <div class="card-label">CPF (Tipo = "F")</div>
+          <div class="card-value">11 dígitos numéricos</div>
+          <p style="font-size:13px;margin-top:8px;color:var(--slate-500)">Incluir zeros à esquerda. Sem pontos ou hífens. CPF válido.</p>
+        </div>
+        <div class="card">
+          <div class="card-label">CNPJ (Tipo = "J")</div>
+          <div class="card-value">14 dígitos alfanum.</div>
+          <p style="font-size:13px;margin-top:8px;color:var(--slate-500)">Incluir zeros à esquerda. Sem pontos, barras ou hífens. CNPJ válido.</p>
+        </div>
+      </div>
+      <div class="callout callout-danger">
+        <strong>Importante:</strong> O envio de caracteres especiais (<code>.</code> <code>-</code> <code>/</code>) ou a ausência de zeros à esquerda resultará na rejeição do pagamento.
+      </div>
+    </section>
+
+    <!-- ── Validação de Data ── -->
+    <section class="section" id="validation-date">
+      <h2 class="section-title">Validação de Data **</h2>
+      <p>Os campos de data (<code>Vencimento</code> e <code>Data_Emissao_NF</code>) aceitam exclusivamente o formato abaixo:</p>
+      <div class="cards">
+        <div class="card">
+          <div class="card-label">Formato aceito</div>
+          <div class="card-value">MM/DD/AAAA</div>
+          <p style="font-size:13px;margin-top:8px;color:var(--slate-500)">Exemplo: <code>12/30/2025</code> para 30 de dezembro de 2025.</p>
+        </div>
+      </div>
+      <div class="callout callout-danger">
+        <strong>Atenção:</strong> Datas inválidas são rejeitadas com <code>400 Bad Request</code>. Ex.: <code>08/40/2026</code> é inválida e retornará erro de validação.
+      </div>
+    </section>
+
+    <!-- ── Padrão de Resposta ── -->
+    <section class="section" id="responses">
+      <h2 class="section-title">Padrão de Resposta — Validações</h2>
+      <p>As respostas de erro da API seguem a especificação <a href="https://www.rfc-editor.org/info/rfc9457/" target="_blank" style="color:var(--blue-600)">RFC 9457</a>.</p>
+      <div class="cards">
+        <div class="card"><div class="card-label">type</div><div class="card-value" style="font-size:12px;word-break:break-all;">URL que identifica o tipo do erro</div></div>
+        <div class="card"><div class="card-label">title</div><div class="card-value" style="font-size:13px;">Descrição do erro</div></div>
+        <div class="card"><div class="card-label">status</div><div class="card-value">Código HTTP</div></div>
+        <div class="card"><div class="card-label">errors</div><div class="card-value" style="font-size:13px;">Detalhes por campo</div></div>
+        <div class="card"><div class="card-label">traceId</div><div class="card-value" style="font-size:12px;word-break:break-all;">ID de rastreamento</div></div>
+      </div>
+      <div>
+        <span class="http-status"><span class="status-code status-2xx">200</span> OK — Processado com sucesso</span>
+        <span class="http-status"><span class="status-code status-4xx">400</span> Bad Request — Erro de validação</span>
+        <span class="http-status"><span class="status-code status-4xx">409</span> Conflict — X-Id-Lote duplicado</span>
+      </div>
+      <h3 class="section-subtitle">Exemplo de resposta 400 — data inválida</h3>
+<pre>{
+  <span class="key">"type"</span>:    <span class="str">"https://tools.ietf.org/html/rfc9110#section-15.5.1"</span>,
+  <span class="key">"title"</span>:   <span class="str">"One or more validation errors occurred."</span>,
+  <span class="key">"status"</span>:  <span class="num">400</span>,
+  <span class="key">"errors"</span>: {
+    <span class="key">"$[0].vencimento"</span>: [
+      <span class="str">"Data inválida: '08/40/2026'. Use o formato MM/dd/yyyy ou ISO 8601."</span>
+    ]
+  },
+  <span class="key">"traceId"</span>: <span class="str">"00-d8e375afa94e85faea8c81c8dde6245c-42d5582784b944e2"</span>
+}</pre>
+    </section>
+
+    <!-- ── Exemplos ── -->
+    <section class="section" id="example-single">
+      <h2 class="section-title">Exemplos de Requisição</h2>
+      <h3 class="section-subtitle">Exemplo 1 — Registro completo com 3 URLs classificadas</h3>
+<pre>[
+  {
+    <span class="key">"ano"</span>: <span class="num">2019</span>,
+    <span class="key">"mes"</span>: <span class="num">11</span>,
+    <span class="key">"condominio"</span>: <span class="num">1234</span>,
+    <span class="key">"bloco"</span>: <span class="str">"A"</span>,
+    <span class="key">"razao_social"</span>: <span class="str">"ZINCA"</span>,
+    <span class="key">"valor"</span>: <span class="num">3699.55</span>,
+    <span class="key">"vencimento"</span>: <span class="str">"12/30/2018"</span>,
+    <span class="key">"cnpj_remetente"</span>: <span class="str">"12345678901234"</span>,
+    <span class="key">"cnpj_administradora"</span>: <span class="str">"01234567890123"</span>,
+    <span class="key">"tipo_inscr_condo"</span>: <span class="str">"J"</span>,
+    <span class="key">"cnpj_condominio"</span>: <span class="str">"75668032563906"</span>,
+    <span class="key">"tipo_inscr_fornec"</span>: <span class="str">"J"</span>,
+    <span class="key">"cnpj_fornecedor"</span>: <span class="str">"32035837231340"</span>,
+    <span class="key">"nro_banco"</span>: <span class="num">9</span>,
+    <span class="key">"nro_boleto"</span>: <span class="num">168</span>,
+    <span class="key">"produto"</span>: <span class="str">"1234"</span>,
+    <span class="key">"codigo_barras"</span>: <span class="str">"123456789123456789123456789"</span>,
+    <span class="key">"valor_total_nf"</span>: <span class="num">2288.68</span>,
+    <span class="key">"vr_irrf"</span>: <span class="num">102.57</span>,
+    <span class="key">"vr_iss"</span>: <span class="num">44.59</span>,
+    <span class="key">"vr_inss"</span>: <span class="num">128.5</span>,
+    <span class="key">"vr_csll_pis_cofins"</span>: <span class="num">16.95</span>,
+    <span class="key">"vr_desconto"</span>: <span class="num">171.79</span>,
+    <span class="key">"nf_venda"</span>: <span class="bool">true</span>,
+    <span class="key">"data_emissao_nf"</span>: <span class="str">"12/11/2019"</span>,
+    <span class="key">"nro_nf"</span>: <span class="num">525</span>,
+    <span class="key">"serie_nf"</span>: <span class="num">898</span>,
+    <span class="key">"tipo_nf"</span>: <span class="num">0</span>,
+    <span class="key">"desc_produto"</span>: <span class="str">"deserunt"</span>,
+    <span class="key">"csll"</span>: <span class="num">17.18</span>,
+    <span class="key">"pis"</span>: <span class="num">66.09</span>,
+    <span class="key">"cofins"</span>: <span class="num">26.17</span>,
+    <span class="key">"nro_documento"</span>: <span class="str">"1234567890"</span>,
+    <span class="key">"nro_comprovante"</span>: <span class="str">"1234567890"</span>,
+    <span class="key">"identificador"</span>: <span class="str">"123456789012345678901234567890"</span>,
+    <span class="key">"nro_identificacao"</span>: <span class="str">"123456789"</span>,
+    <span class="key">"consumo"</span>: <span class="num">3.75</span>,
+    <span class="key">"base_inss"</span>: <span class="num">2288.68</span>,
+    <span class="key">"base_inss2"</span>: <span class="num">2288.68</span>,
+    <span class="key">"base_inss3"</span>: <span class="num">2288.68</span>,
+    <span class="key">"base_inss4"</span>: <span class="num">2288.68</span>,
+    <span class="key">"base_irrf"</span>: <span class="num">2288.68</span>,
+    <span class="key">"base_iss"</span>: <span class="num">2288.68</span>,
+    <span class="key">"base_federais"</span>: <span class="num">2288.68</span>,
+    <span class="key">"valor_bruto"</span>: <span class="num">2288.68</span>,
+    <span class="key">"link_pix_qrcode"</span>: <span class="str">"000210102122615484BR.GOV.BCB.PIX1245api.teste/pix/..."</span>,
+    <span class="key">"url"</span>: [
+      { <span class="key">"url"</span>: <span class="str">"http://exemplo.com.br/arq1.pdf"</span>, <span class="key">"classificacao_docto"</span>: <span class="num">"1"</span> },
+      { <span class="key">"url"</span>: <span class="str">"http://exemplo.com.br/arq2.pdf"</span>, <span class="key">"classificacao_docto"</span>: <span class="num">"2"</span> },
+      { <span class="key">"url"</span>: <span class="str">"http://exemplo.com.br/arq3.pdf"</span>, <span class="key">"classificacao_docto"</span>: <span class="num">"3"</span> }
+    ]
+  }
+]</pre>
+    </section>
+
+    <section class="section" id="example-multi">
+      <h3 class="section-subtitle">Exemplo 2 — Múltiplos registros em uma única chamada</h3>
+<pre>[
+  {
+    <span class="key">"ano"</span>: <span class="num">2019</span>, <span class="key">"mes"</span>: <span class="num">11</span>, <span class="key">"condominio"</span>: <span class="num">1234</span>,
+    <span class="key">"razao_social"</span>: <span class="str">"ZINCA"</span>, <span class="cmt">// ... demais campos</span>
+  },
+  {
+    <span class="key">"ano"</span>: <span class="num">2019</span>, <span class="key">"mes"</span>: <span class="num">11</span>, <span class="key">"condominio"</span>: <span class="num">1235</span>,
+    <span class="key">"razao_social"</span>: <span class="str">"ZINCA"</span>, <span class="cmt">// ... demais campos</span>
+  },
+  {
+    <span class="key">"ano"</span>: <span class="num">2019</span>, <span class="key">"mes"</span>: <span class="num">11</span>, <span class="key">"condominio"</span>: <span class="num">1236</span>,
+    <span class="key">"razao_social"</span>: <span class="str">"ZINCA"</span>, <span class="cmt">// ... demais campos</span>
+  },
+  {
+    <span class="key">"ano"</span>: <span class="num">2019</span>, <span class="key">"mes"</span>: <span class="num">11</span>, <span class="key">"condominio"</span>: <span class="num">1237</span>,
+    <span class="key">"razao_social"</span>: <span class="str">"ZINCA"</span>, <span class="cmt">// ... demais campos</span>
+  }
+]</pre>
+    </section>
+
+    <!-- Footer -->
+    <div class="doc-footer">
+      <span>PayBox API — Documentação | Ahreas</span>
+      <span>Última revisão: 17/08/2026</span>
+    </div>
+
+  </main>
+</div>
+
+<script>
+  const sections = document.querySelectorAll('section[id], div[id]');
+  const navLinks = document.querySelectorAll('.nav-link');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        navLinks.forEach(l => l.classList.remove('active'));
+        const match = document.querySelector('.nav-link[href="#' + e.target.id + '"]');
+        if (match) match.classList.add('active');
+      }
+    });
+  }, { threshold: 0.25 });
+  sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>
