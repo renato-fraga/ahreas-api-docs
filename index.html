@@ -205,7 +205,7 @@
       <h1>PayBox API</h1>
       <p>Integração para recebimento e processamento de contas. Disponível nos ambientes de homologação e produção.</p>
       <div class="hero-meta">
-        <span>Última revisão: 17/08/2026</span>
+        <span>Última revisão: 09/10/2026</span>
         <span>REST / JSON</span>
         <span>Auth: Bearer Token</span>
         <span>RFC 9457</span>
@@ -341,6 +341,9 @@
             <tr><td class="field-name">Valor_Bruto</td><td>Valor bruto do pagamento</td><td class="field-type">Num. (14,2)</td><td><span class="badge-opt">Não</span></td></tr>
             <tr><td class="field-name">Observações</td><td>Observações do pagamento</td><td class="field-type">Alfanum. (1000)</td><td><span class="badge-opt">Não</span></td></tr>
             <tr><td class="field-name">Url</td><td>Lista de URLs de arquivos a importar (ver tabela A.1)</td><td class="field-type">Array de objetos</td><td><span class="badge-opt">Não</span></td></tr>
+            <tr><td class="field-name">Nf_Sem_Retencao</td><td>Nota fiscal de Serviço — <code>true</code> = Sim / <code>false</code> = Não</td><td class="field-type">Booleano</td><td><span class="badge-opt">Não</span></td></tr>
+            <tr><td class="field-name">Conf_Duplicidade</td><td>Conferida a duplicidade do pagamento — <code>true</code> = Sim / <code>false</code> = Não</td><td class="field-type">Booleano</td><td><span class="badge-opt">Não</span></td></tr>
+            <tr><td class="field-name">Tipo_Pagto</td><td>Tipo do pagamento:<br><span style="font-size:13px;"><code>0</code> = Dinheiro<br><code>1</code> = Cheque consolidado por favorecido<br><code>2</code> = Cheque individual<br><code>3</code> = Cheque consolidado por favorecido e conta<br><code>4</code> = Débito em conta corrente<br><code>5</code> = Crédito em conta corrente<br><code>6</code> = Cheque de O.P.<br><code>7</code> = T.E.D.<br><code>8</code> = Ficha de compensação<br><code>9</code> = Pagamento suspenso<br><code>A</code> = Autoriz. débito C/C - Consolidado por favorecido<br><code>B</code> = Autoriz. débito C/C - Consolidado por favorecido e conta<br><code>C</code> = Autoriz. débito C/C - Individual<br><code>D</code> = G.P.S.<br><code>E</code> = Pagamento de concessionárias<br><code>F</code> = D.A.R.F.<br><code>G</code> = Emissão de cheque salário<br><code>H</code> = D.A.R.F. com código de barras<br><code>I</code> = F.G.T.S.<br><code>J</code> = IPTU com código de barras<br><code>K</code> = ISS com código de barras<br><code>L</code> = Autorização de débito em C/C<br><code>M</code> = DARE-SP<br><code>O</code> = DCTFWeb<br><code>P</code> = Pix Transferências<br><code>Q</code> = Pix QR Code</span></td><td class="field-type">Alfanum. (2)</td><td><span class="badge-opt">Não</span></td></tr>
           </tbody>
         </table>
       </div>
@@ -515,7 +518,10 @@
       { <span class="key">"url"</span>: <span class="str">"http://exemplo.com.br/arq1.pdf"</span>, <span class="key">"classificacao_docto"</span>: <span class="num">"1"</span> },
       { <span class="key">"url"</span>: <span class="str">"http://exemplo.com.br/arq2.pdf"</span>, <span class="key">"classificacao_docto"</span>: <span class="num">"2"</span> },
       { <span class="key">"url"</span>: <span class="str">"http://exemplo.com.br/arq3.pdf"</span>, <span class="key">"classificacao_docto"</span>: <span class="num">"3"</span> }
-    ]
+    ],
+    <span class="key">"nf_sem_retencao"</span>: <span class="bool">true</span>,
+    <span class="key">"conf_duplicidade"</span>: <span class="bool">true</span>,
+    <span class="key">"tipo_pagto"</span>: <span class="str">"0"</span>
   }
 ]</pre>
     </section>
@@ -545,7 +551,7 @@
     <!-- Footer -->
     <div class="doc-footer">
       <span>PayBox API — Documentação | Ahreas</span>
-      <span>Última revisão: 17/08/2026</span>
+      <span>Última revisão: 09/10/2026</span>
     </div>
 
   </main>
